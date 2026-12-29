@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<title>가족 캘린더</title>
+<title>우리 캘린더</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="우리 가족이 함께 쓰는 캘린더">
+<meta name="description" content="가족, 팀과 함께 쓰는 캘린더">
 <meta name="theme-color" content="#ffcf24">
-<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="home.css">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -33,7 +34,7 @@ h2{font-size:22px;line-height:1.25;margin:0}
 #gate p{margin:10px 0 0;font-weight:500}
 </style></head><body>
 
-<div id="gate"><form id="gform"><h1>가족<br>캘린더</h1><p id="gwait">여는 중입니다.</p><div id="gin" hidden><input type="text" name="username" autocomplete="username" value="family" hidden><label for="gpw">비밀번호 숫자 4자리</label><input id="gpw" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="current-password" required><button id="gok">열기</button></div><p id="gerr" role="alert"></p></form></div>
+<div id="gate"><div id="gbox"><p>여는 중입니다.</p></div></div>
 
 
 <style>
@@ -55,7 +56,7 @@ nav{display:none}
 #note{background:var(--soft);padding:10px 16px;text-align:center;font-size:15px}
 </style>
 <header><div class="in">
- <div class="row"><h1 id="calname">가족 캘린더</h1><button id="findbtn" data-v="list">일정 찾기</button></div>
+ <div class="row"><h1 id="calname">캘린더</h1><span><button id="homebtn">내 캘린더</button><button id="findbtn" data-v="list">일정 찾기</button></span></div>
  <div class="mon"><span id="mnum"></span><span id="yr"></span><button id="today">오늘</button><button id="prev" aria-label="이전 달">‹</button><button id="next" aria-label="다음 달">›</button></div>
  <div id="chips" aria-label="사람별로 보기"></div>
 </div></header>
@@ -130,8 +131,8 @@ ol{padding-left:22px;margin:8px 0}
 </section>
 
 <section id="people" class="pane" hidden><h2>함께 쓰는 사람</h2><div id="mems" style="margin:12px 0"></div><button class="big" data-member="new">사람 추가</button>
- <section><h2>캘린더 이름</h2><label for="cname">이름</label><input id="cname" maxlength="20"><button class="out" id="csave" style="margin-top:8px">이름 저장</button></section>
- <p style="margin-top:28px;color:var(--mute);font-size:15px">공휴일은 날짜가 고정된 날과 2027년 설날·부처님오신날·추석만 표시합니다. 대체공휴일은 일정으로 추가해 주세요.</p><button class="out" id="logout">이 기기에서 로그아웃</button></section>
+ <section id="namebox"><h2>캘린더 이름</h2><label for="cname">이름</label><input id="cname" maxlength="20"><button class="out" id="csave" style="margin-top:8px">이름 저장</button></section>
+ <p style="margin-top:28px;color:var(--mute);font-size:15px">공휴일은 날짜가 고정된 날과 2027년 설날·부처님오신날·추석만 표시합니다. 대체공휴일은 일정으로 추가해 주세요.</p><button class="out" id="logout">이 기기에서 이 캘린더 빼기</button></section>
 </main>
 
 <style>
@@ -197,7 +198,7 @@ const HOL={'01-01':'새해','03-01':'삼일절','05-05':'어린이날','06-06':'
 const hol=n=>HOL[F(n)]||HOL[F(n).slice(5)]||'';
 const RN={d:'매일',w:'매주',m:'매월',y:'매년'};
 const S={v:'month',y:0,m:0,sel:today(),who:'',eid:null,ew:[],mid:null,mc:0};
-let EV=[],ME=[],db=null,local=false,ready=false,name='가족 캘린더',DL=null,found=[];
+let EV=[],ME=[],db=null,local=false,ready=false,name='캘린더',DL=null,found=[];
 [S.y,S.m]=P(S.sel);
 
 /* 저장된 값은 누가 썼든 믿지 않고 모양을 맞춘다 */
@@ -222,7 +223,7 @@ function row(e,n){
  return`<button class="ev" data-e="${esc(e.id)}"><time>${esc(t)}${t2?`<i>${esc(t2)}</i>`:''}</time><i style="background:${esc(paint(e).replace('90deg','180deg'))}"></i><div><strong>${esc(e.t)}</strong><span>${esc(sub)}</span>${e.n?`<span>${esc(e.n)}</span>`:''}</div></button>`}
 
 function draw(){
- $('calname').textContent=name;
+ $('calname').textContent=document.title=name;
  $('mnum').textContent=S.m;$('yr').textContent=S.y+'년 '+S.m+'월';
  $('chips').innerHTML=ME.length?`<button data-w="" aria-pressed="${!S.who}">전체</button>`+ME.map(m=>`<button data-w="${esc(m.id)}" aria-pressed="${S.who===m.id}"><i class="dot" style="background:${esc(m.c)}"></i>${esc(m.n)}</button>`).join(''):'';
  document.querySelectorAll('nav [data-v]').forEach(b=>b.dataset.v===S.v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
@@ -256,7 +257,7 @@ function drawPeople(){
 /* ---- 피클 ---- */
 const flat=s=>String(s).replace(/[|\r\n]+/g,' ').trim();
 const line=(e,n)=>{const s=n??N(e.s),z=s+N(e.e)-N(e.s);return[F(s)+(z>s?' ~ '+F(z):'')+' '+(e.all?'종일':e.st+'~'+e.et),flat(e.t),names(e)||'모두',flat(e.p),flat(e.n),e.r?RN[e.r]+(e.ru?' '+e.ru+'까지':''):''].join(' | ')};
-let sent={};try{sent=JSON.parse(localStorage.getItem('fc-sent')||'{}')||{}}catch{}
+let sent={};try{sent=JSON.parse(localStorage.getItem('fc-sent'+location.hash)||'{}')||{}}catch{}
 const FORM='날짜 시간 | 제목 | 참석자 | 장소 | 메모 | 반복';
 let batch={ev:[],del:[],msg:''};
 function drawPickle(){
@@ -274,7 +275,7 @@ function drawPickle(){
 async function copy(s,ok){try{await navigator.clipboard.writeText(s);toast(ok);return}catch{}
  const a=document.createElement('textarea');a.value=s;document.body.append(a);a.select();let y=false;try{y=document.execCommand('copy')}catch{}a.remove();toast(y?ok:'복사하지 못했습니다. 글을 길게 눌러 복사해 주세요.')}
 $('pcopy').onclick=()=>copy(batch.msg,'복사했습니다. 피클 대화창에 붙여넣으세요.');
-$('pdone').onclick=()=>{for(const[n,e]of batch.ev)sent[e.id]={u:e.u,l:line(e,n),x:e.r?(e.ru?N(e.ru):99999):N(e.e)};for(const i of batch.del)delete sent[i];try{localStorage.setItem('fc-sent',JSON.stringify(sent))}catch{}$('prange').value='new';drawPickle();toast('다음부터 바뀐 일정만 보여 드립니다.')};
+$('pdone').onclick=()=>{for(const[n,e]of batch.ev)sent[e.id]={u:e.u,l:line(e,n),x:e.r?(e.ru?N(e.ru):99999):N(e.e)};for(const i of batch.del)delete sent[i];try{localStorage.setItem('fc-sent'+location.hash,JSON.stringify(sent))}catch{}$('prange').value='new';drawPickle();toast('다음부터 바뀐 일정만 보여 드립니다.')};
 $('prange').onchange=$('pwho').onchange=drawPickle;
 $('pask').onclick=()=>copy(`내 캘린더에서 오늘부터 30일 동안의 일정을 찾아서, 설명 없이 한 줄에 하나씩 아래 형식으로만 적어 줘. 모르는 칸은 비워 두고 | 는 그대로 둬. 종일 일정은 시간 대신 '종일'이라고 써 줘.\n형식: ${FORM}\n예: 2027-01-05 15:00~16:00 | 치과 | ${ME[0]?.n||'엄마'} | 화도읍 | | `,'복사했습니다. 피클에 물어보세요.');
 
@@ -319,7 +320,7 @@ async function put(c,id,x){
  if(local){if(c==='events'){EV=EV.filter(e=>e.id!==id);if(x)EV.push(cleanE(id,x))}else if(c==='members'){ME=ME.filter(e=>e.id!==id);if(x)ME.push({id,...x});ME.sort(byN)}else name=x.name;draw();return true}
  if(!db||!ready){toast('아직 불러오는 중입니다. 잠시 뒤 다시 눌러 주세요.');return false}
  try{const d=db.doc(c+'/'+id);await(x?d.set(x):d.delete());return true}
- catch(e){toast(e.code==='permission-denied'?'저장 권한이 없습니다. 로그아웃한 뒤 다시 로그인해 주세요.':e.code==='resource-exhausted'?'오늘 쓸 수 있는 저장 횟수를 넘었습니다. 내일 다시 해 주세요.':'저장하지 못했습니다. 연결을 확인하고 다시 눌러 주세요.');return false}}
+ catch(e){toast(e.code==='permission-denied'?'저장 권한이 없습니다. 비밀번호가 바뀌었을 수 있으니 화면을 새로 열어 주세요.':e.code==='resource-exhausted'?'오늘 쓸 수 있는 저장 횟수를 넘었습니다. 내일 다시 해 주세요.':'저장하지 못했습니다. 연결을 확인하고 다시 눌러 주세요.');return false}}
 
 /* ---- 일정 창 ---- */
 function drawW(){$('ew').innerHTML=ME.map(m=>{const y=S.ew.includes(m.id);return`<button type="button" data-m="${esc(m.id)}" aria-pressed="${y}"${y?` style="background:${esc(m.c)}"`:''}>${y?'':`<i class="dot" style="background:${esc(m.c)}"></i>`}${esc(m.n)}</button>`}).join('')||'<span style="color:var(--mute)">‘사람’ 화면에서 이름을 먼저 추가하면 고를 수 있습니다.</span>'}
@@ -378,10 +379,10 @@ function start(d){
   if(f==='e'){$('etitle').textContent=S.eid?'일정 수정':'새 일정';$('edel').hidden=!S.eid;sync();old()}if(f==='m'){$('mtitle').textContent=S.mid?'사람 수정':'사람 추가';$('mdel').hidden=!S.mid;drawC()}}
  draw();boot()}
 async function boot(){
- const cloud=await window.cloud;db=cloud.db;DL=cloud.downloads;$('logout').onclick=()=>cloud.logout();
+ const cloud=await window.cloud;db=cloud.db;DL=cloud.downloads;$('logout').onclick=()=>cloud.leave();$('namebox').hidden=!cloud.owner;
  const slow=setTimeout(()=>note('일정을 아직 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'),1e4);
  const got={};
- const fail=()=>{clearTimeout(slow);note('일정에 연결하지 못했습니다. 화면을 새로 열어 주세요.')};
+ const fail=e=>{clearTimeout(slow);if(e?.code==='permission-denied')return cloud.lost();note('일정에 연결하지 못했습니다. 화면을 새로 열어 주세요.')};
  const done=(k,s)=>{if(!s.metadata.fromCache){got[k]=1;if(got.e&&got.m&&!ready){ready=true;clearTimeout(slow);note('')}}draw();if($('edlg').open)drawW()};
  db.collection('events').onSnapshot(s=>{EV=s.docs.map(d=>cleanE(d.id,d.data())).filter(Boolean);done('e',s)},fail);
  db.collection('members').onSnapshot(s=>{ME=s.docs.map(d=>{const x=d.data();return{id:d.id,n:String(x.n||'이름 없음'),c:COL.some(([c])=>c===x.c)?x.c:COL[7][0],o:+x.o||0}}).sort(byN);done('m',s)},fail);

@@ -1,12 +1,39 @@
 rules_version = '2';
 service cloud.firestore {
-  match /databases/{database}/documents {
-    function family() {
+  match /databases/{db}/documents {
+    // 캘린더를 만들고 지우는 관리자. 실제 주소는 Firebase 콘솔에만 적는다.
+    function owner() {
       return request.auth != null
-        && request.auth.token.email == 'family@family-calendar.invalid';
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'OWNER_EMAIL';
     }
-    match /events/{id}  { allow read, write: if family(); }
-    match /members/{id} { allow read, write: if family(); }
-    match /meta/{id}    { allow read, write: if family(); }
+    function calOf(door) {
+      return get(/databases/$(db)/documents/doors/$(door)).data.cal;
+    }
+    function deviceDoor(c) {
+      return get(/databases/$(db)/documents/cals/$(c)/devices/$(request.auth.uid)).data.door;
+    }
+    // 맞는 비밀번호로 들어왔고, 그 비밀번호가 지금도 쓰이는 기기
+    function member(c) {
+      return request.auth != null && calOf(deviceDoor(c)) == c;
+    }
+    match /doors/{key} {
+      allow get: if request.auth != null;
+      allow list, write: if owner();
+    }
+    match /cals/{c} {
+      allow get: if owner() || member(c);
+      allow list, write: if owner();
+      match /private/{d} { allow read, write: if owner(); }
+      match /devices/{uid} {
+        allow create, update: if request.auth != null && request.auth.uid == uid
+          && calOf(request.resource.data.door) == c;
+        allow delete: if owner() || (request.auth != null && request.auth.uid == uid);
+        allow read: if owner();
+      }
+      match /events/{e}  { allow read, write: if owner() || member(c); }
+      match /members/{m} { allow read, write: if owner() || member(c); }
+    }
   }
 }
