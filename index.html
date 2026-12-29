@@ -41,24 +41,27 @@ h2{font-size:22px;line-height:1.25;margin:0}
 header{background:var(--top);color:var(--topink)}
 .in{max-width:1240px;margin:auto;padding:0 16px}
 .row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-header .row:first-child{padding-top:6px;justify-content:space-between}
-#calname{font-size:16px;font-weight:700;margin:0}
-.mon{display:flex;align-items:center;gap:8px;padding-bottom:4px}
-#mnum{font:400 36px/48px 'Black Han Sans',sans-serif}
-#yr{font-weight:500;padding-top:8px;flex:1}
-.mon button{font-size:26px;width:44px;padding:0;line-height:1}
-.mon #today{font-size:15px;font-weight:700;width:auto;border:1.5px solid;border-radius:22px;padding:0 14px;min-height:40px}
-#chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 12px;scrollbar-width:none}
-#chips button{flex:none;border-radius:22px;border:1.5px solid;padding:0 14px 0 12px;display:flex;align-items:center;gap:7px;min-height:44px;font-weight:500}
+header .in{display:flex;flex-wrap:wrap;align-items:center;column-gap:4px;padding-block:2px}
+header h1{flex:1;display:flex;justify-content:flex-end;font-size:15px;margin:0}
+#homebtn{display:flex;align-items:center;gap:4px;font-weight:700;padding:0 6px;max-width:100%}#calname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#findbtn{width:40px;padding:0;display:grid;place-items:center;margin-right:-8px}
+.mon{display:flex;align-items:center;flex:none}
+#mnum{font:400 26px/44px 'Black Han Sans',sans-serif}
+#yr{font-size:14px;font-weight:500;padding:5px 2px 0 6px}
+.mon button{font-size:24px;width:36px;padding:0;line-height:1}
+.mon #today{font-size:14px;font-weight:700;width:auto;border:1.5px solid;border-radius:16px;padding:0 10px;min-height:32px;margin-left:2px}
+#chips{display:flex;gap:5px;overflow-x:auto;padding:2px 0;scrollbar-width:none;margin-left:12px}#chips:empty{display:none}
+#chips button{flex:none;border-radius:16px;border:1.5px solid;padding:0 11px 0 9px;display:flex;align-items:center;gap:5px;min-height:32px;font-size:14px;font-weight:500}
+@media(max-width:899px){#chips{order:9;width:100%;margin:0;padding:0 0 6px}}
 #chips [aria-pressed=true]{background:var(--topink);color:var(--top);border-color:var(--topink)}
 .dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
 nav{display:none}
 #note{background:var(--soft);padding:10px 16px;text-align:center;font-size:15px}
 </style>
 <header><div class="in">
- <div class="row"><h1 id="calname">캘린더</h1><span><button id="homebtn">내 캘린더</button><button id="findbtn" data-v="list">일정 찾기</button></span></div>
- <div class="mon"><span id="mnum"></span><span id="yr"></span><button id="today">오늘</button><button id="prev" aria-label="이전 달">‹</button><button id="next" aria-label="다음 달">›</button></div>
+ <div class="mon"><span id="mnum"></span><span id="yr"></span><button id="prev" aria-label="이전 달">‹</button><button id="next" aria-label="다음 달">›</button><button id="today">오늘</button></div>
  <div id="chips" aria-label="사람별로 보기"></div>
+ <h1><button id="homebtn" title="내 캘린더 목록"><span id="calname">캘린더</span><svg width="10" height="7" viewBox="0 0 10 7" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button></h1><button id="findbtn" data-v="list" aria-label="일정 찾기"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg></button>
 </div></header>
 <div id="note" role="status" hidden></div>
 
@@ -67,7 +70,7 @@ main{padding-bottom:84px!important}
 @media(max-width:899px){#agenda{display:none}}
 #month{display:grid;gap:24px}
 .wd,.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
-.wd span{text-align:center;font-size:14px;font-weight:500;padding:8px 0;color:var(--mute)}
+.wd span{text-align:center;font-size:14px;font-weight:500;padding:3px 0;color:var(--mute)}
 .wd span:first-child{color:var(--red)}.wd span:last-child{color:var(--blue)}
 .wd,#grid{margin:0 -16px}#grid{border-top:3px solid var(--ink)}
 .wk{position:relative}.ov{position:absolute;inset:32px 0 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:17px;gap:2px 0;align-content:start;pointer-events:none}
@@ -92,7 +95,7 @@ main{padding-bottom:84px!important}
 #start{background:var(--soft);border-radius:12px;padding:18px;margin-top:16px}
 #start p{margin:4px 0 12px}
 #agenda .out,#dbody .out{margin-top:8px;width:100%}
-@media(min-width:900px){#month{grid-template-columns:minmax(0,1fr) 340px;gap:36px}.wd,#grid{margin:0}.bar.o{line-height:17px}.d{padding:6px 0}.ov{inset:34px 0 0;grid-auto-rows:20px}.bar{font-size:13px;line-height:20px;height:20px;margin:0 4px;padding:0 6px}#agenda{padding-top:36px}}
+@media(min-width:900px){#month{grid-template-columns:minmax(0,1fr) 340px;gap:36px}.wd,#grid{margin:0}.bar.o{line-height:17px}.d{padding:6px 0}.ov{inset:34px 0 0;grid-auto-rows:20px}.bar{font-size:13px;line-height:20px;height:20px;margin:0 4px;padding:0 6px}#agenda{padding-top:26px}}
 .bar.one{height:auto;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;align-self:start}
 .bar.L{margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0}.bar.R{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
 </style>
@@ -247,7 +250,7 @@ function draw(){
 
 function drawMonth(){
  const f=Date.UTC(S.y,S.m-1,1)/864e5,l=Date.UTC(S.y,S.m,0)/864e5,a=f-W(f),z=l+6-W(l),t=today();let h='';
- const wide=innerWidth>=900,rh=Math.max(wide?112:96,Math.floor((innerHeight-document.querySelector('header').offsetHeight-112)/((z-a+1)/7))),M=Math.floor((rh-(wide?34:32))/(wide?22:19))-1;$('grid').style.setProperty('--rh',rh+'px');
+ const wide=innerWidth>=900,rh=Math.max(wide?112:96,Math.floor((innerHeight-document.querySelector('header').offsetHeight-102)/((z-a+1)/7))),M=Math.floor((rh-(wide?34:32))/(wide?22:19))-1;$('grid').style.setProperty('--rh',rh+'px');
  for(let w=a;w<=z;w+=7){h+='<div class="wk">';
   const seg=[];for(let i=0;i<7;i++){const H=hol(w+i);if(H)seg.push({a:i,b:i,H})}
   for(const e of EV.filter(shown))for(let i=0;i<7;i++){const o=occ(e,w+i);if(o===null)continue;const g={e,a:i,L:o<w+i};while(i<6&&occ(e,w+i+1)===o)i++;g.b=i;g.R=o+N(e.e)-N(e.s)>w+i;seg.push(g)}
