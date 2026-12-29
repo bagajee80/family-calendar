@@ -152,6 +152,7 @@ dialog::backdrop{background:#0009}
 .ws [aria-pressed=true]{color:#fff;border-color:transparent;font-weight:700}
 .sw button{width:48px;height:48px;padding:0;border:0;border-radius:50%}
 .sw [aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
+.sw .auto{width:auto;padding:0 16px;border:1.5px solid var(--mute);border-radius:24px}.sw .auto[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
 .err{color:var(--red);font-weight:500;margin:10px 0 0}
 .end{display:flex;gap:8px;margin-top:18px}.end .big{flex:1}
 .del{color:var(--red)}
@@ -163,6 +164,7 @@ dialog::backdrop{background:#0009}
  <div class="top"><h2 id="etitle">새 일정</h2><button type="button" data-close>닫기</button></div>
  <label for="et">제목</label><input id="et" maxlength="80" autocomplete="off">
  <label id="ewl">누구 일정인가요? <small style="font-weight:400;color:var(--mute)">안 고르면 모두</small></label><div class="ws" id="ew" role="group" aria-labelledby="ewl"></div>
+ <label id="ecl">일정 색 <small style="font-weight:400;color:var(--mute)">자동은 사람 색</small></label><div class="ws sw" id="ec" role="group" aria-labelledby="ecl"></div>
  <label class="chk"><input type="checkbox" id="eall"> 종일</label>
  <div class="two"><div><label for="es">시작 날짜</label><input type="date" id="es"></div><div><label for="ee">끝 날짜</label><input type="date" id="ee"></div></div>
  <div class="two" id="etimes"><div><label for="est">시작 시간</label><input type="time" id="est"></div><div><label for="eet">끝 시간</label><input type="time" id="eet"></div></div>
@@ -197,14 +199,14 @@ const okD=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')&&F(N(s))===s,okT=s=>/^([01]\d|2[0-3
 const HOL={'01-01':'새해','03-01':'삼일절','05-05':'어린이날','06-06':'현충일','08-15':'광복절','10-03':'개천절','10-09':'한글날','12-25':'성탄절','2027-02-06':'설 연휴','2027-02-07':'설날','2027-02-08':'설 연휴','2027-05-13':'부처님오신날','2027-09-14':'추석 연휴','2027-09-15':'추석','2027-09-16':'추석 연휴'};
 const hol=n=>HOL[F(n)]||HOL[F(n).slice(5)]||'';
 const RN={d:'매일',w:'매주',m:'매월',y:'매년'};
-const S={v:'month',y:0,m:0,sel:today(),who:'',eid:null,ew:[],mid:null,mc:0};
+const S={v:'month',y:0,m:0,sel:today(),who:'',eid:null,ew:[],ek:'',mid:null,mc:0};
 let EV=[],ME=[],db=null,local=false,ready=false,name='캘린더',DL=null,found=[];
 [S.y,S.m]=P(S.sel);
 
 /* 저장된 값은 누가 썼든 믿지 않고 모양을 맞춘다 */
-const cleanE=(id,x)=>okD(x.s)?{id,t:String(x.t||'제목 없음'),s:x.s,e:okD(x.e)&&x.e>=x.s?x.e:x.s,all:!!x.all||!okT(x.st),st:okT(x.st)?x.st:'',et:okT(x.et)?x.et:'',w:Array.isArray(x.w)?x.w.map(String):[],p:String(x.p||''),n:String(x.n||''),r:RN[x.r]?x.r:'',ru:okD(x.ru)?x.ru:'',u:+x.u||0}:null;
+const cleanE=(id,x)=>okD(x.s)?{id,t:String(x.t||'제목 없음'),s:x.s,e:okD(x.e)&&x.e>=x.s?x.e:x.s,all:!!x.all||!okT(x.st),st:okT(x.st)?x.st:'',et:okT(x.et)?x.et:'',w:Array.isArray(x.w)?x.w.map(String):[],p:String(x.p||''),n:String(x.n||''),k:COL.some(([c])=>c===x.k)?x.k:'',r:RN[x.r]?x.r:'',ru:okD(x.ru)?x.ru:'',u:+x.u||0}:null;
 const who=e=>ME.filter(m=>e.w.includes(m.id)),names=e=>who(e).map(m=>m.n).join(', ');
-const paint=e=>{const w=who(e);if(!w.length)return'var(--all)';if(w.length===1)return w[0].c;const k=100/w.length;return'linear-gradient(90deg,'+w.map((m,i)=>`${m.c} ${i*k}% ${(i+1)*k}%`).join()+')'};
+const paint=e=>{if(e.k)return e.k;const w=who(e);if(!w.length)return'var(--all)';if(w.length===1)return w[0].c;const k=100/w.length;return'linear-gradient(90deg,'+w.map((m,i)=>`${m.c} ${i*k}% ${(i+1)*k}%`).join()+')'};
 const shown=e=>!S.who||!who(e).length||e.w.includes(S.who);
 const hit=(e,s,c)=>{if(c===s)return true;if(!e.r||c<s||(e.ru&&c>N(e.ru)))return false;if(e.r==='d')return true;if(e.r==='w')return(c-s)%7===0;const a=P(s),b=P(c);return a[2]===b[2]&&(e.r==='m'||a[1]===b[1])};
 /* n일에 걸리는 회차의 시작일, 없으면 null */
@@ -324,10 +326,12 @@ async function put(c,id,x){
 
 /* ---- 일정 창 ---- */
 function drawW(){$('ew').innerHTML=ME.map(m=>{const y=S.ew.includes(m.id);return`<button type="button" data-m="${esc(m.id)}" aria-pressed="${y}"${y?` style="background:${esc(m.c)}"`:''}>${y?'':`<i class="dot" style="background:${esc(m.c)}"></i>`}${esc(m.n)}</button>`}).join('')||'<span style="color:var(--mute)">‘사람’ 화면에서 이름을 먼저 추가하면 고를 수 있습니다.</span>'}
+function drawK(){$('ec').innerHTML=`<button type="button" class="auto" data-k="" aria-pressed="${!S.ek}">자동</button>`+COL.map(([c,n])=>`<button type="button" data-k="${c}" aria-label="${n}" aria-pressed="${S.ek===c}" style="background:${c}"></button>`).join('')}
+$('ec').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;S.ek=b.dataset.k;drawK();[...$('ec').children].find(x=>x.dataset.k===S.ek)?.focus();snap()};
 function sync(){$('etimes').hidden=$('eall').checked;$('erubox').hidden=!$('er').value}
 function openE(id,day){
  const e=EV.find(x=>x.id===id),h=Math.min(new Date().getHours()+1,22),d=F(day??S.sel),x=e||{t:'',s:d,e:d,all:false,st:p2(h)+':00',et:p2(h+1)+':00',w:S.who?[S.who]:[],r:'',ru:'',p:'',n:''};
- S.eid=e?id:null;S.nid=newId();S.ew=x.w.filter(i=>ME.some(m=>m.id===i));
+ S.eid=e?id:null;S.nid=newId();S.ew=x.w.filter(i=>ME.some(m=>m.id===i));S.ek=x.k||'';drawK();
  $('etitle').textContent=e?'일정 수정':'새 일정';$('et').value=x.t;$('es').value=x.s;$('ee').value=x.e;$('eall').checked=x.all;$('est').value=x.st||'09:00';$('eet').value=x.et||'10:00';$('er').value=x.r;$('eru').value=x.ru;$('ep').value=x.p;$('en').value=x.n;
  $('edel').hidden=!e;$('edel').textContent='삭제';$('erep').hidden=!(e&&e.r);$('eg').hidden=!e;if(e)$('egl').href=gcal(e);
  $('eerr').hidden=true;$('esave').disabled=false;sync();drawW();old();$('edlg').showModal();if(!e)$('et').focus();snap()}
@@ -337,7 +341,7 @@ $('es').onchange=()=>{const v=$('es').value;if(okD(v)&&okD(os)&&okD($('ee').valu
 $('est').onchange=()=>{const v=$('est').value;if(okT(v)&&okT(ost)&&okT($('eet').value)&&$('es').value===$('ee').value){const k=Math.min(mn($('eet').value)+mn(v)-mn(ost),1439);if(k>mn(v))$('eet').value=p2(Math.floor(k/60))+':'+p2(k%60)}old()};
 $('ew').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const i=b.dataset.m;S.ew=S.ew.includes(i)?S.ew.filter(x=>x!==i):[...S.ew,i];drawW();[...$('ew').children].find(x=>x.dataset.m===i)?.focus();snap()};
 $('eform').onsubmit=async ev=>{ev.preventDefault();
- const x={t:$('et').value.trim(),s:$('es').value,e:$('ee').value,all:$('eall').checked,st:$('est').value,et:$('eet').value,w:S.ew,p:$('ep').value.trim(),n:$('en').value.trim(),r:$('er').value,ru:$('er').value?$('eru').value:'',u:Date.now()};
+ const x={t:$('et').value.trim(),s:$('es').value,e:$('ee').value,all:$('eall').checked,st:$('est').value,et:$('eet').value,w:S.ew,p:$('ep').value.trim(),n:$('en').value.trim(),k:S.ek,r:$('er').value,ru:$('er').value?$('eru').value:'',u:Date.now()};
  const bad=!x.t?['et','제목을 적어 주세요.']:!okD(x.s)?['es','시작 날짜를 골라 주세요.']:!okD(x.e)||x.e<x.s?['ee','끝 날짜가 시작 날짜보다 빠릅니다.']:!x.all&&!okT(x.st)?['est','시작 시간을 골라 주세요.']:!x.all&&(!okT(x.et)||(x.s===x.e&&x.et<=x.st))?['eet','끝 시간이 시작 시간보다 늦어야 합니다.']:x.ru&&x.ru<x.s?['eru','반복 마지막 날이 시작 날짜보다 빠릅니다.']:null;
  $('eerr').hidden=!bad;if(bad){$('eerr').textContent=bad[1];$(bad[0]).focus();return}
  if(x.all)x.st=x.et='';
