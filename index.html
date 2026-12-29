@@ -72,7 +72,7 @@ nav{display:none}
 <style>
 main{padding-bottom:58px!important}
 @media(max-width:899px){#agenda{display:none}}
-#grid{touch-action:manipulation}#month{display:grid;gap:24px}
+#grid{touch-action:pan-y pinch-zoom}.side{display:none}#month{display:grid;gap:24px}
 .wd,.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .wd span{text-align:center;font-size:12px;font-weight:700;line-height:26px;letter-spacing:.5px}
 .wd span:nth-child(6n+1){color:var(--red)}
@@ -100,13 +100,15 @@ main{padding-bottom:58px!important}
 #start{background:var(--soft);border-radius:12px;padding:18px;margin-top:16px}
 #start p{margin:4px 0 12px}
 #agenda .out,#dbody .out{margin-top:8px;width:100%}
-@media(min-width:900px){#month{grid-template-columns:minmax(0,1fr) 340px;gap:36px}.wd,#grid{margin:0}.wd span{font-size:14px;letter-spacing:1px}.d b{font-size:16px}.d em{font-size:13px;letter-spacing:0;margin-left:3px}.bar.o{line-height:17px}.d{padding:3px 0 0 6px}.ov{inset:28px 0 0;grid-auto-rows:20px}.bar{font-size:13px;line-height:20px;height:20px;margin:0 4px;padding:0 6px}#agenda{padding-top:18px}}
+@media(min-width:900px){#month{grid-template-columns:minmax(0,1fr) 340px;gap:36px}.wd,#grid{margin:0}.wd span{font-size:14px;letter-spacing:1px}.d b{font-size:16px}.d em{font-size:13px;letter-spacing:0;margin-left:3px}.bar.o{line-height:17px}.d{padding:3px 0 0 6px}.ov{inset:28px 0 0;grid-auto-rows:20px}.bar{font-size:13px;line-height:20px;height:20px;margin:0 4px;padding:0 6px}#agenda{padding-top:18px}
+#month{gap:8px}#cal{position:relative;padding:0 44px}header:has(~main #month:not([hidden])) .in{padding-left:60px}.mon #prev,.mon #next{display:none}
+.side{display:block;position:absolute;top:0;bottom:0;left:4px;width:36px;padding:0 0 6px;font-size:44px;line-height:1;border-radius:6px}.mon #today{margin-right:10px}#pr{left:auto;right:4px}.side:hover{background:var(--soft)}}
 .bar.one{height:auto;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;align-self:start}
 .bar.L{margin-left:0;border-top-left-radius:0;border-bottom-left-radius:0}.bar.R{margin-right:0;border-top-right-radius:0;border-bottom-right-radius:0}
 </style>
 <main class="in">
 <section id="month">
- <div><div class="wd"><span>SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span></div><div id="grid"></div>
+ <div id="cal"><button class="side" id="pl" aria-label="이전 달">‹</button><button class="side" id="pr" aria-label="다음 달">›</button><div class="wd"><span>SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span></div><div id="grid"></div>
  <div id="start" hidden><h2>함께 쓸 사람부터 추가하세요</h2><p>사람마다 색이 정해지고, 달력에 그 색으로 표시됩니다.</p><button class="big" data-member="new">사람 추가</button></div></div>
  <div id="agenda"></div>
 </section>
@@ -175,25 +177,42 @@ dialog::backdrop{background:#0009}
 .err{color:var(--red);font-weight:500;margin:10px 0 0}
 .end{display:flex;gap:8px;margin-top:18px}.end .big{flex:1}
 .del{color:var(--red)}
+/* 일정 창: 이름표를 왼쪽에 두어 한 화면에 다 보이게 한다 */
+#eform{padding:8px 16px 14px}#eform .top button{min-height:40px}
+.r{display:flex;align-items:center;gap:6px;margin-top:7px}
+#eform .r>label:first-child{flex:none;width:36px;margin:0;font-size:15px;font-weight:500;line-height:1.2}
+#eform .r>input,#eform .r>select,#eform .r>textarea{flex:1 1 0;width:0;min-height:40px;height:40px;padding:4px 9px}
+#eform .r>input[type=date]{flex-grow:1.25}
+#eform .r>textarea{height:auto;max-height:88px;padding:7px 9px;resize:none;field-sizing:content}
+#eform .r .chk{flex:1 1 0;margin:0;min-height:40px;padding-left:8px}
+#eform .ws{flex:1;gap:5px}
+#eform #ew button{min-height:34px;padding:0 9px;border-radius:6px;gap:5px;font-size:15px}
+#eform #ew .dot{width:9px;height:9px;border-radius:2px}
+#eform .sw{flex-wrap:nowrap;align-items:center;justify-content:space-between;min-height:34px}
+#eform .sw button{flex:0 1 30px;width:auto;height:auto;min-height:0;aspect-ratio:1}
+#eform .sw .auto{flex:none;aspect-ratio:auto;height:30px;padding:0 9px;border-radius:6px;font-size:14px}
+#eform .sw [aria-pressed=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+#eform .err{margin-top:6px}#eform .end{margin-top:10px}#eform .end button{min-height:44px}
+@media(max-width:359px){#eform .r>input[type=date],#eform .r>input[type=time]{padding:4px;letter-spacing:-.6px}}
 #toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:8px;z-index:9;width:max-content;max-width:calc(100% - 32px)}
 </style>
 <nav aria-label="화면"><button data-v="month">달력</button><button data-v="list">목록</button><button id="add" aria-label="일정 추가">+</button><button data-v="pickle">피클</button><button data-v="people">사람</button></nav>
 
 <dialog id="edlg" aria-labelledby="etitle"><form class="f" id="eform" novalidate>
  <div class="top"><h2 id="etitle">새 일정</h2><button type="button" data-close>닫기</button></div>
- <label for="et">제목</label><input id="et" maxlength="80" autocomplete="off">
- <label id="ewl">누구 일정인가요? <small style="font-weight:400;color:var(--mute)">안 고르면 모두</small></label><div class="ws" id="ew" role="group" aria-labelledby="ewl"></div>
- <label id="ecl">일정 색 <small style="font-weight:400;color:var(--mute)">자동은 사람 색</small></label><div class="ws sw" id="ec" role="group" aria-labelledby="ecl"></div>
- <label class="chk"><input type="checkbox" id="eall"> 종일</label>
- <div class="two"><div><label for="es">시작 날짜</label><input type="date" id="es"></div><div><label for="ee">끝 날짜</label><input type="date" id="ee"></div></div>
- <div class="two" id="etimes"><div><label for="est">시작 시간</label><input type="time" id="est"></div><div><label for="eet">끝 시간</label><input type="time" id="eet"></div></div>
- <div class="two"><div><label for="er">반복</label><select id="er"><option value="">안 함</option><option value="d">매일</option><option value="w">매주</option><option value="m">매월</option><option value="y">매년</option></select></div><div id="erubox"><label for="eru">반복 마지막 날</label><input type="date" id="eru"></div></div>
- <label for="ep">장소</label><input id="ep" maxlength="80" autocomplete="off">
- <label for="en">메모</label><textarea id="en" rows="2" maxlength="500"></textarea>
- <p id="erep" style="color:var(--mute);font-size:15px;margin:10px 0 0">반복 일정은 모든 날짜가 함께 바뀝니다.</p>
+ <div class="r"><label for="et">제목</label><input id="et" maxlength="80" autocomplete="off"></div>
+ <div class="r"><label id="ewl">누구</label><div class="ws" id="ew" role="group" aria-labelledby="ewl"></div></div>
+ <div class="r"><label id="ecl">색</label><div class="ws sw" id="ec" role="group" aria-labelledby="ecl"></div></div>
+ <div class="r"><label for="es">시작</label><input type="date" id="es"><input type="time" id="est" aria-label="시작 시간"></div>
+ <div class="r"><label for="ee">끝</label><input type="date" id="ee"><input type="time" id="eet" aria-label="끝 시간"></div>
+ <div class="r"><label for="er">반복</label><select id="er"><option value="">안 함</option><option value="d">매일</option><option value="w">매주</option><option value="m">매월</option><option value="y">매년</option></select><label class="chk"><input type="checkbox" id="eall"> 종일</label></div>
+ <div class="r" id="erubox"><label for="eru">언제까지</label><input type="date" id="eru"></div>
+ <div class="r"><label for="ep">장소</label><input id="ep" maxlength="80" autocomplete="off"></div>
+ <div class="r"><label for="en">메모</label><textarea id="en" rows="1" maxlength="500"></textarea></div>
+ <p id="erep" style="color:var(--mute);font-size:14px;margin:6px 0 0">반복 일정은 모든 날짜가 함께 바뀝니다.</p>
  <p class="err" id="eerr" role="alert" hidden></p>
  <div class="end"><button type="button" class="del" id="edel">삭제</button><button class="big" id="esave">저장</button></div>
- <p id="eg" style="margin:14px 0 0"><a id="egl" target="_blank" rel="noopener" style="color:var(--blue)">이 일정을 내 Google 캘린더에 추가</a></p>
+ <p id="eg" style="margin:8px 0 0;font-size:14px;text-align:center"><a id="egl" target="_blank" rel="noopener" style="color:var(--blue)">이 일정을 내 Google 캘린더에 추가</a></p>
 </form></dialog>
 
 <dialog id="mdlg" aria-labelledby="mtitle"><form class="f" id="mform" novalidate>
@@ -367,7 +386,7 @@ async function put(c,id,x){
 function drawW(){$('ew').innerHTML=ME.map(m=>{const y=S.ew.includes(m.id);return`<button type="button" data-m="${esc(m.id)}" aria-pressed="${y}"${y?` style="background:${esc(m.c)}"`:''}>${y?'':`<i class="dot" style="background:${esc(m.c)}"></i>`}${esc(m.n)}</button>`}).join('')||'<span style="color:var(--mute)">‘사람’ 화면에서 이름을 먼저 추가하면 고를 수 있습니다.</span>'}
 function drawK(){$('ec').innerHTML=`<button type="button" class="auto" data-k="" aria-pressed="${!S.ek}">자동</button>`+COL.map(([c,n])=>`<button type="button" data-k="${c}" aria-label="${n}" aria-pressed="${S.ek===c}" style="background:${c}"></button>`).join('')}
 $('ec').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;S.ek=b.dataset.k;drawK();[...$('ec').children].find(x=>x.dataset.k===S.ek)?.focus();snap()};
-function sync(){$('etimes').hidden=$('eall').checked;$('erubox').hidden=!$('er').value}
+function sync(){$('est').hidden=$('eet').hidden=$('eall').checked;$('erubox').hidden=!$('er').value}
 function openE(id,day){
  const e=EV.find(x=>x.id===id),h=Math.min(new Date().getHours()+1,22),d=F(day??S.sel),x=e||{t:'',s:d,e:d,all:false,st:p2(h)+':00',et:p2(h+1)+':00',w:S.who?[S.who]:[],r:'',ru:'',p:'',n:''};
  S.eid=e?id:null;S.nid=newId();S.ew=x.w.filter(i=>ME.some(m=>m.id===i));S.ek=x.k||'';drawK();
@@ -419,8 +438,14 @@ let dn=null,dt=0,dq;document.addEventListener('click',e=>{if(e.target===$('ddlg'
  else if(d.d){const n=+d.d,two=e.detail&&dn===n&&e.timeStamp-dt<400;clearTimeout(dq);dn=two?null:n;dt=e.timeStamp;S.sel=n;[S.y,S.m]=P(n);draw();document.querySelector(`[data-d="${n}"]`)?.focus({preventScroll:true});if(two)openE(null,n);else if(innerWidth<900){const f=()=>{if(!document.querySelector('dialog[open]')&&S.v==='month'&&S.sel===n)$('ddlg').showModal()};e.detail?dq=setTimeout(f,300):f()}}
  else if(d.e)openE(d.e);else if('new'in d)openE(null,S.sel);else if(d.member)openM(d.member);
  else if('close'in d)b.closest('dialog').close();snap()});
-let tx,ty;$('grid').addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
-$('grid').addEventListener('touchend',e=>{const x=e.changedTouches[0].clientX-tx,y=e.changedTouches[0].clientY-ty;if(Math.abs(x)>60&&Math.abs(x)>2*Math.abs(y))go(x<0?1:-1)},{passive:true});
+/* 달 넘기기: PC는 달력 양옆 버튼, 휴대폰은 손가락을 따라 밀기 */
+$('pl').onclick=()=>go(-1);$('pr').onclick=()=>go(1);
+{const g=$('grid');let x0,y0,t0,dx=0,mv=0,busy=0;const T=v=>g.style.transform=v?`translateX(${v}px)`:'',an=(a,b,ms)=>g.animate([{transform:`translateX(${a}px)`},{transform:`translateX(${b}px)`}],{duration:matchMedia('(prefers-reduced-motion:reduce)').matches?0:ms,easing:'ease-out'}).finished.catch(()=>{});
+ const end=async ok=>{if(mv!==1){mv=0;return}mv=0;const w=innerWidth,d=dx,k=ok&&(Math.abs(d)>w*.2||(Math.abs(d)>30&&Date.now()-t0<250))?(d<0?1:-1):0;busy=1;
+  if(k){T(-k*w);await an(d,-k*w,130);go(k);T(0);await an(k*w,0,170)}else{T(0);await an(d,0,150)}busy=0};
+ g.addEventListener('touchstart',e=>{if(busy)return;if(e.touches.length>1)return void end(false);x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();dx=0;mv=2},{passive:true});
+ g.addEventListener('touchmove',e=>{if(!mv||busy||e.touches.length>1)return;dx=e.touches[0].clientX-x0;const y=e.touches[0].clientY-y0;if(mv===2){if(Math.hypot(dx,y)<8)return;if(Math.abs(dx)<Math.abs(y)*1.2){mv=0;return}mv=1}T(dx)},{passive:true});
+ g.addEventListener('touchend',()=>end(true),{passive:true});g.addEventListener('touchcancel',()=>end(false),{passive:true})}
 let lw=innerWidth,lh=innerHeight;addEventListener('resize',()=>{if((innerWidth!==lw||Math.abs(innerHeight-lh)>120)&&!document.querySelector('dialog[open]')){lw=innerWidth;lh=innerHeight;if(S.v==='month')draw()}});loadH();
 let day=today();setInterval(()=>{if(today()!==day){day=today();draw()}},6e4);
 
