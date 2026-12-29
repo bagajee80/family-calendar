@@ -90,6 +90,7 @@ main{padding-bottom:110px!important}
 #start p{margin:4px 0 12px}
 #agenda .out{margin-top:8px;width:100%}
 @media(min-width:900px){#month{grid-template-columns:minmax(0,1fr) 340px;gap:36px}.wd,#grid{margin:0}.d{min-height:112px;padding:6px 4px}.bar{font-size:13px;line-height:20px;height:20px;padding:0 6px}#agenda{padding-top:36px}}
+.bar.one{height:auto;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;flex:none}
 </style>
 <main class="in">
 <section id="month">
@@ -237,7 +238,7 @@ function drawMonth(){
  const f=Date.UTC(S.y,S.m-1,1)/864e5,l=Date.UTC(S.y,S.m,0)/864e5,a=f-W(f),z=l+6-W(l),t=today();let h='';
  for(let w=a;w<=z;w+=7){h+='<div class="wk">';
   for(let n=w;n<w+7;n++){const ev=on(n),H=hol(n),max=H?2:3,cut=ev.length>max?max-1:max,c=['d',n<f||n>l?'off':'',W(n)===0?'sun':W(n)===6?'sat':'',H?'hol':'',n===t?'now':'',n===S.sel?'sel':''].join(' ');
-   h+=`<button class="${c}" data-d="${n}" aria-label="${say(n)}${H?', '+H:''}, 일정 ${ev.length}개"${n===S.sel?' aria-current="date"':''}><b>${P(n)[2]}</b>${H?`<span class="hn">${H}</span>`:''}${ev.slice(0,cut).map(e=>`<span class="bar" style="background:${esc(paint(e))}">${e.e>e.s&&occ(e,n)!==n&&n!==w?'':esc(e.t)}</span>`).join('')}${ev.length>cut?`<span class="more">+${ev.length-cut}</span>`:''}</button>`}
+   h+=`<button class="${c}" data-d="${n}" aria-label="${say(n)}${H?', '+H:''}, 일정 ${ev.length}개"${n===S.sel?' aria-current="date"':''}><b>${P(n)[2]}</b>${H?`<span class="hn">${H}</span>`:''}${ev.slice(0,cut).map(e=>`<span class="bar${ev.length===1?' one':''}" style="background:${esc(paint(e))}">${esc(e.t)}</span>`).join('')}${ev.length>cut?`<span class="more">+${ev.length-cut}</span>`:''}</button>`}
   h+='</div>'}
  $('grid').innerHTML=h;
  const ev=on(S.sel);
