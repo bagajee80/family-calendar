@@ -75,7 +75,7 @@ main{padding-bottom:58px!important}
 #month{display:grid;gap:24px}
 .wd,.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .wd span{text-align:center;font-size:12px;font-weight:700;line-height:26px;letter-spacing:.5px}
-.wd span:nth-child(n+6){color:var(--red)}
+.wd span:nth-child(6n+1){color:var(--red)}
 .wd,#grid{margin:0 -12px;border:2px solid var(--ink)}.wd{border-bottom:0}
 .wk{position:relative}.ov{position:absolute;inset:25px 0 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:17px;gap:2px 0;align-content:start;pointer-events:none}
 .d:nth-child(7){border-right:0}.wk:last-child .d{border-bottom:0}
@@ -106,7 +106,7 @@ main{padding-bottom:58px!important}
 </style>
 <main class="in">
 <section id="month">
- <div><div class="wd"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span></div><div id="grid"></div>
+ <div><div class="wd"><span>SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span></div><div id="grid"></div>
  <div id="start" hidden><h2>함께 쓸 사람부터 추가하세요</h2><p>사람마다 색이 정해지고, 달력에 그 색으로 표시됩니다.</p><button class="big" data-member="new">사람 추가</button></div></div>
  <div id="agenda"></div>
 </section>
@@ -264,7 +264,7 @@ function draw(){
  ({month:drawMonth,list:drawList,pickle:drawPickle,people:drawPeople})[S.v]()}
 
 function drawMonth(){
- const f=Date.UTC(S.y,S.m-1,1)/864e5,l=Date.UTC(S.y,S.m,0)/864e5,a=f-(W(f)+6)%7,z=l+(7-W(l))%7,t=today();let h='';
+ const f=Date.UTC(S.y,S.m-1,1)/864e5,l=Date.UTC(S.y,S.m,0)/864e5,a=f-W(f),z=l+6-W(l),t=today();let h='';
  const wide=innerWidth>=900,rh=Math.max(wide?96:84,Math.floor((innerHeight-document.querySelector('header').offsetHeight-84)/((z-a+1)/7))),M=Math.floor((rh-(wide?28:25))/(wide?22:19))-1;$('grid').style.setProperty('--rh',rh+'px');
  for(let w=a;w<=z;w+=7){h+='<div class="wk">';
   const seg=[],IN=i=>w+i>=f&&w+i<=l;
