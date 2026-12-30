@@ -2,17 +2,18 @@
 //   doors/{열쇠}            열쇠 = SHA-256(링크:비밀번호). 맞는 열쇠를 알아야 캘린더를 찾는다
 //   cals/{id}               이름. 아래에 events, members, devices(들어온 기기), private(관리자만)
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { getAuth, onAuthStateChanged, signInAnonymously, signInWithPopup, GoogleAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc, writeBatch, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { getAuth, initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, onAuthStateChanged, signInAnonymously, signInWithPopup, GoogleAuthProvider, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc, writeBatch, onSnapshot, disableNetwork, enableNetwork } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 import { firebaseConfig } from "./config.js";
 
 const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
 const fs = getFirestore(app);
 const $ = (id) => document.getElementById(id);
 const box = $("gbox");
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
 const link = /^#[A-Za-z0-9]{10}$/.test(location.hash) ? location.hash.slice(1) : "";
+// 휴대폰의 getAuth 는 Google 로그인 창을 준비할 때까지 멈춰 있다. 링크로 연 달력에는 필요 없으므로 뺀다.
+const auth = link ? initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] }) : getAuth(app);
 const urlOf = (l) => location.origin + "/#" + l;
 const isGoogle = () => !!auth.currentUser && !auth.currentUser.isAnonymous;
 
@@ -74,13 +75,15 @@ const downloads = {
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   },
 };
-async function open(c) {
-  const d = await getDoc(doc(fs, "cals/" + c));
-  if (!d.exists()) throw { code: "gone" };
-  remember({ l: link, c, n: d.data().name });
+// 멈춘 연결을 끊고 다시 잇는다
+let busy = false;
+const retry = async () => { if (busy) return; busy = true; try { await disableNetwork(fs); await enableNetwork(fs); } catch {} busy = false; };
+function open(c) {
+  remember({ l: link, c, n: mine().find((x) => x.l === link)?.n || "" });
   $("gate").hidden = true;
   window.cloudReady({
-    db: dbFor(c), downloads, owner: isGoogle(),
+    db: dbFor(c), downloads, owner: isGoogle(), retry,
+    named: (n) => { if (mine().find((x) => x.l === link)?.n !== n) remember({ l: link, c, n }); },
     lost: () => { document.querySelectorAll("dialog[open]").forEach((x) => x.close()); askPin("비밀번호가 바뀌었거나 닫힌 캘린더입니다."); },
     leave: async () => {
       if (!isGoogle()) await deleteDoc(doc(fs, "cals/" + c + "/devices/" + auth.currentUser.uid)).catch(() => {});
@@ -109,7 +112,7 @@ function askPin(msg = "") {
         const c = door.data().cal;
         await setDoc(doc(fs, `cals/${c}/devices/${auth.currentUser.uid}`), { door: key, at: Date.now() });
         if (used) { remember({ l: link, c, n: known?.n || "" }); return location.reload(); }
-        used = true; await open(c); return;
+        used = true; open(c); return;
       }
     } catch (x) { say(why(x)); pw.value = ""; }
     ok.disabled = false;
@@ -226,12 +229,5 @@ if (!link) { if (first && !first.isAnonymous) manage(); else home(); }
 else {
   const known = mine().find((x) => x.l === link);
   if (!known || !first) askPin();
-  else {
-    try { used = true; await open(known.c); }
-    catch (e) {
-      used = false;
-      if (e?.code === "permission-denied" || e?.code === "gone") askPin("비밀번호를 다시 넣어 주세요.");
-      else show(`<p class="err">${esc(why(e))}</p><button onclick="location.reload()">다시 열기</button>`);
-    }
-  }
+  else { used = true; open(known.c); }
 }
